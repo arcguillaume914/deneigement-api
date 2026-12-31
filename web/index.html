@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Déneigement API — Documentation</title>
+<link rel="alternate" hreflang="en" href="https://api.010501.xyz/deneigement/">
+<link rel="alternate" hreflang="fr" href="https://api.010501.xyz/deneigement/fr/">
+<meta name="description" content="Public REST API: overnight winter street-parking status in La Prairie, Quebec. JSON, no API key.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M9 22V10h6a4 4 0 0 1 0 8h-6' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E">
+<style>
+  :root { --fond:#ffffff; --panneau:#f8fafc; --texte:#0f172a; --doux:#64748b; --bord:#e2e8f0; --accent:#2563eb; --code:#f1f5f9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond:#0b0f17; --panneau:#111827; --texte:#e5e7eb; --doux:#94a3b8; --bord:#1f2937; --accent:#60a5fa; --code:#111827; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { border-bottom:1px solid var(--bord); }
+  header div { max-width:960px; margin:0 auto; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header a { color:var(--texte); text-decoration:none; font-weight:600; }
+  header span { color:var(--doux); font-size:13px; }
+  header a.langue { color:var(--accent); font-weight:500; }
+  main { max-width:960px; margin:0 auto; padding:32px 24px 64px; }
+  h1 { font-size:28px; letter-spacing:-0.01em; margin:0 0 8px; }
+  h2 { font-size:19px; margin:44px 0 12px; }
+  h3 { font-size:15px; margin:24px 0 8px; }
+  p { margin:0 0 14px; }
+  .chapeau { color:var(--doux); font-size:16px; max-width:720px; }
+  a { color:var(--accent); }
+  code, pre { font:13px/1.55 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  code { background:var(--code); border:1px solid var(--bord); padding:1px 5px; border-radius:4px; }
+  pre { background:var(--code); border:1px solid var(--bord); border-radius:8px; padding:14px 16px; overflow-x:auto; margin:0 0 16px; }
+  pre code { background:none; border:0; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:0 0 16px; font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--bord); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--doux); font-weight:600; }
+  td code { white-space:nowrap; }
+  .get { display:inline-block; font:600 11px/1 ui-monospace,monospace; color:#fff; background:#16a34a; border-radius:4px; padding:4px 6px; margin-right:8px; vertical-align:1px; }
+  .base { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--panneau); border:1px solid var(--bord); border-radius:8px; padding:12px 16px; margin:20px 0 0; }
+  .base span { color:var(--doux); font-size:13px; }
+  .direct h3 { display:flex; justify-content:space-between; align-items:baseline; }
+  .direct h3 small { color:var(--doux); font-weight:400; font-size:12px; }
+  .note { color:var(--doux); font-size:14px; border-top:1px solid var(--bord); padding-top:16px; margin-top:44px; }
+  footer { max-width:960px; margin:0 auto; padding:0 24px 40px; color:var(--doux); font-size:13px; }
+  @media (max-width: 640px) {
+    main { padding:24px 16px 48px; }
+    header div { padding:12px 16px; }
+    .direct h3 { flex-direction:column; gap:4px; }
+    th, td { padding:8px 6px; }
+    td code { white-space:normal; word-break:break-word; }
+    tr td:first-child { width:46%; }
+  }
+</style>
+</head>
+<body>
+<header><div><a href="/">api.010501.xyz</a><span>Déneigement API · v1 · <a class="langue" href="/deneigement/fr/" hreflang="fr" lang="fr">Français</a></span></div></header>
+<main>
+<h1>Déneigement API</h1>
+<p class="chapeau">Overnight winter street-parking status for La Prairie, Quebec: allowed or prohibited, and which side of the street. Updated every evening from the City's official snow-removal line. JSON, no authentication, CORS enabled.</p>
+<div class="base"><span>Base URL</span><code>https://api.010501.xyz/deneigement/v1</code></div>
+
+<section class="direct">
+<h3>Live response <small><code>GET /cities/la-prairie/tonight</code></small></h3>
+<pre><code id="direct">Loading…</code></pre>
+</section>
+
+<h2>Endpoints</h2>
+<table>
+  <tr><th>Method and path</th><th>Description</th></tr>
+  <tr><td><span class="get">GET</span><code>/cities/la-prairie/tonight</code></td><td>Current night (00:00–07:00) or the next one. Includes <code>next_check_at</code>.</td></tr>
+  <tr><td><span class="get">GET</span><code>/cities/la-prairie/nights/{date}</code></td><td>A specific night, identified by the date of its morning (<code>YYYY-MM-DD</code>).</td></tr>
+  <tr><td><span class="get">GET</span><code>/cities/la-prairie/nights?limit=30</code></td><td>Checked nights, most recent first. <code>limit</code>: 1 to 150.</td></tr>
+  <tr><td><span class="get">GET</span><code>/cities</code></td><td>Supported cities, with time zone, season and source.</td></tr>
+  <tr><td><span class="get">GET</span><code>/health</code></td><td>Service health. Returns <code>503</code> if no check in the last 30 hours during the season.</td></tr>
+</table>
+<p>OpenAPI 3.1 specification: <a href="/deneigement/openapi.json"><code>/deneigement/openapi.json</code></a></p>
+
+<h2>Night object</h2>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>city</code></td><td>string</td><td>City identifier.</td></tr>
+  <tr><td><code>night</code></td><td>date</td><td>Date of the morning the night ends.</td></tr>
+  <tr><td><code>starts_at</code>, <code>ends_at</code></td><td>date-time</td><td>Rule period: 00:00 to 07:00, local time.</td></tr>
+  <tr><td><code>active</code></td><td>boolean</td><td>The period is in progress.</td></tr>
+  <tr><td><code>status</code></td><td>enum</td><td><code>allowed</code> · <code>prohibited</code> · <code>pending</code> · <code>unknown</code> · <code>off_season</code></td></tr>
+  <tr><td><code>parking_allowed</code></td><td>boolean | null</td><td><code>true</code> if <code>allowed</code>, <code>false</code> if <code>prohibited</code>, otherwise <code>null</code>.</td></tr>
+  <tr><td><code>side</code></td><td>enum | null</td><td><code>even</code> or <code>odd</code>: the side of the street (address parity) where parking is allowed. Only when <code>allowed</code>.</td></tr>
+  <tr><td><code>checked_at</code></td><td>date-time | null</td><td>When the City's line was checked.</td></tr>
+</table>
+
+<h3>Status values</h3>
+<table>
+  <tr><th>Value</th><th>Meaning</th></tr>
+  <tr><td><code>allowed</code></td><td>Street parking allowed, on one side only (<code>side</code>).</td></tr>
+  <tr><td><code>prohibited</code></td><td>Street parking prohibited city-wide (snow removal).</td></tr>
+  <tr><td><code>pending</code></td><td>Not yet published by the City (from 18:00 the day before). See <code>next_check_at</code>.</td></tr>
+  <tr><td><code>unknown</code></td><td>The night could not be checked.</td></tr>
+  <tr><td><code>off_season</code></td><td>Outside the December 1 – April 1 season.</td></tr>
+</table>
+<p>Treat any other value as <code>unknown</code>.</p>
+
+<h3>Side of the street</h3>
+<p>Even night, even-numbered side; odd night, odd-numbered side. Parity is that of the day in <code>night</code>.</p>
+
+<h3>Update schedule</h3>
+<p>Checked at 18:10, then 18:40 and 19:30 if needed (Eastern Time). A night with no result by 20:00 becomes <code>unknown</code>. Responses are cacheable for 60 s; polling every 15 minutes is enough.</p>
+
+<h2>Examples</h2>
+<h3>cURL</h3>
+<pre><code>curl https://api.010501.xyz/deneigement/v1/cities/la-prairie/tonight</code></pre>
+<h3>JavaScript</h3>
+<pre><code>const res = await fetch("https://api.010501.xyz/deneigement/v1/cities/la-prairie/tonight");
+const night = await res.json();
+
+if (night.status === "allowed") console.log(`Allowed, ${night.side} side`);
+else if (night.status === "prohibited") console.log("Prohibited");</code></pre>
+<h3>Python</h3>
+<pre><code>import requests
+
+night = requests.get("https://api.010501.xyz/deneigement/v1/cities/la-prairie/tonight", timeout=10).json()
+print(night["status"], night["side"])</code></pre>
+
+<h2>Errors</h2>
+<pre><code>{ "error": { "code": "invalid_date", "message": "Expected a date in YYYY-MM-DD format." } }</code></pre>
+<table>
+  <tr><th>HTTP</th><th>code</th></tr>
+  <tr><td>400</td><td><code>invalid_date</code>, <code>invalid_parameter</code></td></tr>
+  <tr><td>404</td><td><code>not_found</code>, <code>city_not_found</code></td></tr>
+  <tr><td>405</td><td><code>method_not_allowed</code></td></tr>
+  <tr><td>503</td><td><code>/health</code> only: <code>"status": "degraded"</code></td></tr>
+</table>
+
+<p class="note">Unofficial service, not affiliated with the City of La Prairie. Data comes from the City's snow-removal information line (450 444-5999) through automated calls and transcription; the City is authoritative. Some streets remain prohibited even when parking is allowed: see <a href="https://www.laprairie.ca" rel="noopener">laprairie.ca</a>.</p>
+</main>
+<footer>api.010501.xyz · Déneigement API v1</footer>
+<script src="/deneigement/doc.js"></script>
+</body>
+</html>

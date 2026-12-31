@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "published_at": 1798672393,
+  "nights": {
+    "2026-12-31": { "status": "allowed", "checked_at": 1798672200 }
+  }
+}

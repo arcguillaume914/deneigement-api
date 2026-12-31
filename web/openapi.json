@@ -1,0 +1,467 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Déneigement API",
+  "version": "1.0.0",
+  "description": "Overnight winter street-parking status for La Prairie (QC, Canada): allowed or prohibited, and which side of the street. Updated every evening from the City's official snow-removal line. Unofficial service; the City of La Prairie is authoritative."
+ },
+ "servers": [
+  {
+   "url": "https://api.010501.xyz/deneigement/v1"
+  }
+ ],
+ "components": {
+  "schemas": {
+   "Night": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "city",
+     "night",
+     "starts_at",
+     "ends_at",
+     "active",
+     "status",
+     "parking_allowed",
+     "side",
+     "checked_at"
+    ],
+    "properties": {
+     "city": {
+      "type": "string",
+      "example": "la-prairie"
+     },
+     "night": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the morning the night ends (rule applies 00:00–07:00 local time)."
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "allowed",
+       "prohibited",
+       "pending",
+       "unknown",
+       "off_season"
+      ],
+      "description": "Treat any other value as unknown."
+     },
+     "parking_allowed": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "side": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "even",
+       "odd",
+       null
+      ],
+      "description": "Side of the street (address parity) where parking is allowed. Only when status is allowed."
+     },
+     "checked_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     }
+    }
+   },
+   "City": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     },
+     "timezone": {
+      "type": "string"
+     },
+     "season": {
+      "type": "object",
+      "properties": {
+       "first_night": {
+        "type": "string",
+        "example": "12-01"
+       },
+       "last_night": {
+        "type": "string",
+        "example": "04-01"
+       }
+      }
+     },
+     "source": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "phone": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string",
+        "format": "uri"
+       }
+      }
+     },
+     "tonight_url": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "properties": {
+     "error": {
+      "type": "object",
+      "required": [
+       "code",
+       "message"
+      ],
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/cities": {
+   "get": {
+    "operationId": "listCities",
+    "summary": "List supported cities",
+    "responses": {
+     "200": {
+      "description": "Cities.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "cities": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/City"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cities/{city}": {
+   "get": {
+    "operationId": "getCity",
+    "summary": "Get a city",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "la-prairie"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "City.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/City"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Unknown city.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cities/{city}/tonight": {
+   "get": {
+    "operationId": "getTonight",
+    "summary": "Current night (00:00–07:00) or next night",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "la-prairie"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Night.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Night"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "next_check_at": {
+             "type": [
+              "string",
+              "null"
+             ],
+             "format": "date-time"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Unknown city.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cities/{city}/nights": {
+   "get": {
+    "operationId": "listNights",
+    "summary": "Checked nights, most recent first",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "la-prairie"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 150,
+       "default": 30
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Nights.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "city": {
+           "type": "string"
+          },
+          "nights": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Night"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid parameter.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cities/{city}/nights/{date}": {
+   "get": {
+    "operationId": "getNight",
+    "summary": "A specific night",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "la-prairie"
+       ]
+      }
+     },
+     {
+      "name": "date",
+      "in": "path",
+      "required": true,
+      "description": "Morning date of the night.",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Night.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Night"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Invalid date.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "health",
+    "summary": "Service health",
+    "responses": {
+     "200": {
+      "description": "Healthy.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "enum": [
+            "ok"
+           ]
+          },
+          "last_check_at": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "format": "date-time"
+          },
+          "version": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "No check in the last 30 hours during the season.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "enum": [
+            "degraded"
+           ]
+          },
+          "last_check_at": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "version": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

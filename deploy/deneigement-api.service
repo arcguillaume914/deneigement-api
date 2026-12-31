@@ -1,0 +1,29 @@
+[Unit]
+Description=Déneigement API (overnight winter street-parking status)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/deneigement-api
+Environment=TZ=America/Toronto
+Environment=DENEIGEMENT_HOST=127.0.0.1
+Environment=DENEIGEMENT_PORT=8990
+Environment=DENEIGEMENT_DATA=/opt/deneigement-api/data/la-prairie.json
+ExecStart=/usr/bin/python3 -I /opt/deneigement-api/server.py
+Restart=always
+RestartSec=5
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target
